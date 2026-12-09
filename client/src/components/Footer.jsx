@@ -4,7 +4,6 @@ import './footer.css';
 
 const MENU = [
   { label: 'Home', href: '/' },
-  { label: 'Services', href: '/#services' },
   { label: 'Discover events', href: '/#events' },
   { label: 'About', href: '/#about' },
   { label: 'Sign in', action: 'login' },
@@ -130,7 +129,7 @@ export default function Footer() {
           <ul className="col__list">
             {WE_PLAN.map((label) => (
               <li key={label}>
-                <a href="/#services">{label}</a>
+                <a href="/#events">{label}</a>
               </li>
             ))}
           </ul>

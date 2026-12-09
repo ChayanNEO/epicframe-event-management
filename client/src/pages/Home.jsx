@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { listEvents } from '../api/events';
 import EventCard from '../components/EventCard.jsx';
-import Services from '../components/Services.jsx';
 import WisteriaHero from '../components/hero/WisteriaHero.jsx';
 import { EVENT_CATEGORIES } from '../constants/eventCategories';
 import Loader from '../components/Loader.jsx';
@@ -70,8 +69,6 @@ export default function Home() {
       <WisteriaHero
         onExplore={() => document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' })}
       />
-
-      <Services />
 
       {/* Event discovery */}
       <section id="events" className="px-8 sm:px-12 lg:px-16 py-16">

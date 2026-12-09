@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { fetchProfileStats } from '../api/auth';
+import AvatarEditor from '../components/AvatarEditor.jsx';
 
 export default function Profile() {
   const { user } = useAuth();
   const [stats, setStats] = useState(null);
   const isOrganizer = user.role === 'organizer';
-  const avatarSrc = isOrganizer ? '/organizer.jpg' : user.role === 'attendee' ? '/attendee.jpg' : null;
 
   useEffect(() => {
     fetchProfileStats().then(setStats).catch(() => setStats({}));
@@ -36,14 +36,8 @@ export default function Profile() {
         <svg viewBox="0 0 400 200" className="absolute -right-10 -top-6 w-80 opacity-15" aria-hidden="true">
           <path d="M24 64 V24 H64 M336 24 H376 V64 M376 136 V176 H336 M64 176 H24 V136" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
         </svg>
-        <div className="relative flex flex-col sm:flex-row items-center sm:items-end gap-5 text-center sm:text-left">
-          {avatarSrc ? (
-            <img src={avatarSrc} alt="" className="w-24 h-24 rounded-full object-cover border-4 border-cream/80 shadow-lg" />
-          ) : (
-            <div className="w-24 h-24 rounded-full bg-gold-light text-ink text-3xl font-semibold flex items-center justify-center border-4 border-cream/80">
-              {user.name?.[0]?.toUpperCase()}
-            </div>
-          )}
+        <div className="relative flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+          <AvatarEditor variant="hero" />
           <div className="min-w-0">
             <span className="inline-block text-[11px] uppercase tracking-[0.25em] bg-cream/15 px-2.5 py-0.5 rounded-full mb-2">
               {user.role}

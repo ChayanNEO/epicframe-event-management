@@ -4,6 +4,7 @@ const Event = require('../models/Event');
 const Registration = require('../models/Registration');
 const asyncHandler = require('../utils/asyncHandler');
 const notify = require('../utils/notify');
+const { HOLD_MINUTES, CANCELLATION_FEE_PERCENT } = require('../utils/policies');
 const { processPayment, PaymentError } = require('../utils/dummyGateway');
 const { attachQr, isValidSignature, ticketSignature } = require('../utils/ticketQr');
 
@@ -15,7 +16,6 @@ const ownTicketJson = (registration) => ({
 });
 
 // An unpaid order holds its seats for this long, so two people can't pay for the last seat.
-const HOLD_MINUTES = 15;
 const holdCutoff = () => new Date(Date.now() - HOLD_MINUTES * 60 * 1000);
 
 // Seats of a ticket type currently held by other people's unpaid orders.
@@ -133,8 +133,6 @@ const payForRegistration = asyncHandler(async (req, res) => {
   res.json(ownTicketJson(registration));
 });
 
-// Cancelling a paid ticket refunds the amount paid minus this fee.
-const CANCELLATION_FEE_PERCENT = 5;
 const roundRupees = (n) => Math.round(n * 100) / 100;
 
 function refundQuote(registration) {

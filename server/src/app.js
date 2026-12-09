@@ -18,6 +18,7 @@ const analyticsRoutes = require('./routes/analyticsRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const supportRoutes = require('./routes/supportRoutes');
 const ticketRoutes = require('./routes/ticketRoutes');
+const chatRoutes = require('./routes/chatRoutes');
 
 const app = express();
 
@@ -56,6 +57,8 @@ app.use('/api/analytics', analyticsRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/support', supportRoutes);
 app.use('/api/tickets', ticketRoutes);
+// NEO AI chat assistant: paused until CHAT_ASSISTANT_ENABLED=true (needs ANTHROPIC_API_KEY).
+if (process.env.CHAT_ASSISTANT_ENABLED === 'true') app.use('/api/chat', chatRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

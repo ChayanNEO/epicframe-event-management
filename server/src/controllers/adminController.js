@@ -55,8 +55,37 @@ const getStats = asyncHandler(async (req, res) => {
     ]),
   ]);
 
+  // Event pipeline across the whole platform: draft vs published, and what's coming up next.
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const [publishedEvents, draftEvents, upcomingEventCount, upcomingEventDocs] = await Promise.all([
+    Event.countDocuments({ status: 'published' }),
+    Event.countDocuments({ status: 'draft' }),
+    Event.countDocuments({ date: { $gte: startOfToday }, status: { $ne: 'cancelled' } }),
+    Event.find({ date: { $gte: startOfToday }, status: { $ne: 'cancelled' } })
+      .sort({ date: 1 })
+      .limit(4)
+      .select('title date time venue status ticketTypes organizer')
+      .populate('organizer', 'name'),
+  ]);
+  const upcomingEvents = upcomingEventDocs.map((e) => ({
+    _id: e._id,
+    title: e.title,
+    date: e.date,
+    time: e.time,
+    venue: e.venue,
+    status: e.status,
+    organizer: e.organizer?.name || 'Unknown',
+    sold: e.ticketTypes.reduce((s, t) => s + t.sold, 0),
+    capacity: e.ticketTypes.reduce((s, t) => s + t.quantity, 0),
+  }));
+
   res.json({
     totalUsers,
+    publishedEvents,
+    draftEvents,
+    upcomingEventCount,
+    upcomingEvents,
     activeUsers,
     inactiveUsers,
     newUsers,

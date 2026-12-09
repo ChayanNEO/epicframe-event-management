@@ -16,6 +16,8 @@ client.interceptors.request.use((config) => {
   return config;
 });
 
+export const API_BASE = `${API_URL}/api`;
+
 export const assetUrl = (path) => (path ? `${API_URL}${path}` : '');
 
 export default client;

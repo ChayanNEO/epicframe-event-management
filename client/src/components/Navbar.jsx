@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import Avatar from './Avatar.jsx';
+import { CHAT_ASSISTANT_ENABLED } from '../constants/features';
 
 export default function Navbar({ onLoginClick, onSignupClick }) {
   const { user, logout } = useAuth();
@@ -30,7 +32,6 @@ export default function Navbar({ onLoginClick, onSignupClick }) {
     window.location.href = '/';
   };
 
-  const avatarSrc = user?.role === 'organizer' ? '/organizer.jpg' : user?.role === 'attendee' ? '/attendee.jpg' : null;
   const overviewPath = user?.role === 'organizer' ? '/organizer' : user?.role === 'admin' ? '/admin' : '/dashboard';
 
   // Profile-menu entries, by role. Organizers get event creation and the support inbox;
@@ -57,19 +58,13 @@ export default function Navbar({ onLoginClick, onSignupClick }) {
           ]
         : [
             { to: overviewPath, label: 'Overview' },
+            ...(CHAT_ASSISTANT_ENABLED ? [{ to: '/admin/chats', label: 'Live chats' }] : []),
             { to: '/notifications', label: 'Notifications' },
             { to: '/settings', label: 'Settings' },
             { to: '/profile', label: 'My Profile' },
           ];
 
-  const renderAvatar = (sizeClass) =>
-    avatarSrc ? (
-      <img src={avatarSrc} alt="" className={`${sizeClass} object-cover`} />
-    ) : (
-      <div className={`${sizeClass} flex items-center justify-center bg-gold text-cream font-semibold`}>
-        {user?.name?.[0]?.toUpperCase()}
-      </div>
-    );
+  const renderAvatar = (sizeClass) => <Avatar user={user} className={sizeClass} textClassName="text-sm" />;
 
   const outlineButtonClass = scrolled
     ? 'px-4 py-1.5 text-sm uppercase tracking-wide border border-gold-light text-ink rounded hover:bg-gold-light hover:text-ink transition-colors'

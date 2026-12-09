@@ -11,8 +11,24 @@ const sanitizeUser = (user) => ({
   name: user.name,
   email: user.email,
   role: user.role,
+  avatar: user.avatar || '',
   createdAt: user.createdAt,
+  emailPreferences: {
+    scheduleChanges: user.emailPreferences?.scheduleChanges !== false,
+    announcements: user.emailPreferences?.announcements !== false,
+    support: user.emailPreferences?.support !== false,
+  },
 });
+
+const MIN_PASSWORD_LENGTH = 8;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Loads the signed-in user with their password hash and checks `password` against it.
+async function verifyPassword(userId, password) {
+  const user = await User.findById(userId);
+  if (!user || !password || !user.passwordHash) return { user, ok: false };
+  return { user, ok: await bcrypt.compare(password, user.passwordHash) };
+}
 
 const register = asyncHandler(async (req, res) => {
   const { name, email, password, role } = req.body;
@@ -89,4 +105,109 @@ const me = asyncHandler(async (req, res) => {
   res.json({ user: sanitizeUser(req.user) });
 });
 
-module.exports = { register, login, me, profileStats };
+// PATCH /auth/me — name, and email (changing the email needs the current password).
+const updateProfile = asyncHandler(async (req, res) => {
+  const { name, email, currentPassword } = req.body;
+  const user = await User.findById(req.user._id);
+
+  if (name !== undefined) {
+    if (!String(name).trim()) return res.status(400).json({ message: 'Name cannot be empty' });
+    user.name = String(name).trim();
+  }
+
+  if (email !== undefined) {
+    const next = String(email).trim().toLowerCase();
+    if (next !== user.email) {
+      if (!EMAIL_RE.test(next)) return res.status(400).json({ message: 'Enter a valid email address' });
+      if (!currentPassword || !(await bcrypt.compare(currentPassword, user.passwordHash || ''))) {
+        return res.status(401).json({ message: 'Your current password is needed to change your email' });
+      }
+      if (await User.exists({ email: next, _id: { $ne: user._id } })) {
+        return res.status(409).json({ message: 'An account with this email already exists' });
+      }
+      user.email = next;
+    }
+  }
+
+  await user.save();
+  res.json({ user: sanitizeUser(user) });
+});
+
+// PATCH /auth/me/password
+const changePassword = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+  if (!newPassword || String(newPassword).length < MIN_PASSWORD_LENGTH) {
+    return res.status(400).json({ message: `New password must be at least ${MIN_PASSWORD_LENGTH} characters` });
+  }
+  const { user, ok } = await verifyPassword(req.user._id, currentPassword);
+  if (!ok) return res.status(401).json({ message: 'Current password is incorrect' });
+  if (await bcrypt.compare(newPassword, user.passwordHash)) {
+    return res.status(400).json({ message: 'New password must be different from the current one' });
+  }
+  user.passwordHash = await bcrypt.hash(newPassword, 10);
+  await user.save();
+  res.json({ message: 'Password updated' });
+});
+
+// PATCH /auth/me/preferences
+const updatePreferences = asyncHandler(async (req, res) => {
+  const prefs = req.body.emailPreferences || {};
+  const user = await User.findById(req.user._id);
+  for (const key of ['scheduleChanges', 'announcements', 'support']) {
+    if (typeof prefs[key] === 'boolean') user.set(`emailPreferences.${key}`, prefs[key]);
+  }
+  await user.save();
+  res.json({ user: sanitizeUser(user) });
+});
+
+// DELETE /auth/me — deactivates the account (an admin can restore it). Needs the password.
+const deactivateAccount = asyncHandler(async (req, res) => {
+  if (req.user.role === 'admin') {
+    return res.status(403).json({ message: 'Admin accounts cannot be deactivated from Settings' });
+  }
+  const { user, ok } = await verifyPassword(req.user._id, req.body.password);
+  if (!ok) return res.status(401).json({ message: 'Password is incorrect' });
+  user.isActive = false;
+  await user.save();
+  res.json({ message: 'Account deactivated' });
+});
+
+// Profile photos arrive as data URLs, already resized client-side to a small square.
+const AVATAR_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+const MAX_AVATAR_LENGTH = 90 * 1024; // characters of data URL (~65 KB image)
+
+// PUT /auth/me/avatar
+const updateAvatar = asyncHandler(async (req, res) => {
+  const { avatar } = req.body;
+  if (typeof avatar !== 'string' || !AVATAR_RE.test(avatar)) {
+    return res.status(400).json({ message: 'Upload a JPG, PNG or WebP image' });
+  }
+  if (avatar.length > MAX_AVATAR_LENGTH) {
+    return res.status(413).json({ message: 'That image is too large. Try a smaller photo.' });
+  }
+  const user = await User.findById(req.user._id);
+  user.avatar = avatar;
+  await user.save();
+  res.json({ user: sanitizeUser(user) });
+});
+
+// DELETE /auth/me/avatar
+const removeAvatar = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+  user.avatar = '';
+  await user.save();
+  res.json({ user: sanitizeUser(user) });
+});
+
+module.exports = {
+  register,
+  login,
+  me,
+  profileStats,
+  updateProfile,
+  changePassword,
+  updatePreferences,
+  deactivateAccount,
+  updateAvatar,
+  removeAvatar,
+};

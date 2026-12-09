@@ -6,7 +6,7 @@ const notificationSchema = new mongoose.Schema(
     event: { type: mongoose.Schema.Types.ObjectId, ref: 'Event' },
     type: {
       type: String,
-      enum: ['registration_confirmed', 'schedule_change', 'sponsor_status', 'exhibitor_status', 'announcement', 'support_ticket', 'ticket_cancelled'],
+      enum: ['registration_confirmed', 'schedule_change', 'sponsor_status', 'exhibitor_status', 'announcement', 'support_ticket', 'ticket_cancelled', 'chat_escalation', 'chat_reply'],
       required: true,
     },
     message: { type: String, required: true },

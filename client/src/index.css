@@ -129,3 +129,22 @@
   .ef-print { position: absolute; inset: 0 auto auto 0; max-height: none !important; box-shadow: none !important; }
   .ef-noprint { display: none !important; }
 }
+
+/* ---- Chat widget typing indicator ---- */
+.ef-typing { display: inline-flex; gap: 4px; align-items: center; height: 10px; }
+.ef-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-gold-light);
+  animation: ef-typing 1.2s ease-in-out infinite;
+}
+.ef-typing i:nth-child(2) { animation-delay: 0.15s; }
+.ef-typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes ef-typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* Keep pixel-art avatars crisp when scaled down. */
+.ef-pixel { image-rendering: pixelated; }

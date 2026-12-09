@@ -21,6 +21,9 @@ import VerifyTicket from './pages/VerifyTicket.jsx';
 
 import Dashboard from './pages/organizer/Dashboard.jsx';
 import AdminDashboard from './pages/admin/Dashboard.jsx';
+import LiveChats from './pages/admin/LiveChats.jsx';
+import ChatWidget from './components/chat/ChatWidget.jsx';
+import { CHAT_ASSISTANT_ENABLED } from './constants/features';
 import EventForm from './pages/organizer/EventForm.jsx';
 import Approvals from './pages/organizer/Approvals.jsx';
 import Announcements from './pages/organizer/Announcements.jsx';
@@ -100,6 +103,26 @@ export default function App() {
           }
         />
 
+        {CHAT_ASSISTANT_ENABLED && (
+          <>
+            <Route
+              path="/admin/chats"
+              element={
+                <ProtectedRoute role="admin">
+                  <LiveChats />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/chats/:id"
+              element={
+                <ProtectedRoute role="admin">
+                  <LiveChats />
+                </ProtectedRoute>
+              }
+            />
+          </>
+        )}
         <Route
           path="/admin"
           element={
@@ -159,6 +182,7 @@ export default function App() {
       </Routes>
       </main>
       <Footer />
+      {CHAT_ASSISTANT_ENABLED && <ChatWidget />}
       {authModal === 'login' && (
         <LoginModal onClose={closeAuth} onSwitch={() => openAuth('signup')} />
       )}
