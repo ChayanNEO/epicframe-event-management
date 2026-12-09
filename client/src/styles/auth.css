@@ -1,0 +1,130 @@
+.authpage {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  justify-content: center;
+  align-items: center;
+  color: var(--color-cream);
+}
+
+.authpage__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.authpage__form {
+  position: relative;
+  background-color: hsla(224, 45%, 12%, 0.45);
+  border: 2px solid var(--accent-color);
+  margin-inline: 1.5rem;
+  padding: 2.5rem 1.5rem;
+  border-radius: 1rem;
+  backdrop-filter: blur(8px);
+  width: 100%;
+  max-width: 432px;
+}
+
+@media screen and (min-width: 576px) {
+  .authpage__form {
+    padding: 3.5rem 3rem;
+    border-radius: 1.5rem;
+  }
+}
+
+.authpage__title {
+  text-align: center;
+  font-family: var(--font-script);
+  font-size: 2.5rem;
+  font-weight: 500;
+  color: var(--accent-color-light);
+  margin-bottom: 2rem;
+}
+
+.authpage__content {
+  display: grid;
+  row-gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.authpage__input {
+  width: 100%;
+  padding: 0.8rem 0;
+  background: none;
+  border: none;
+  outline: none;
+  border-bottom: 2px solid var(--accent-color);
+  color: var(--color-cream);
+  font-size: 1rem;
+  font-family: var(--font-sans);
+}
+
+.authpage__input::placeholder {
+  color: rgba(255, 247, 234, 0.6);
+}
+
+.authpage__row {
+  display: flex;
+  gap: 1.5rem;
+  color: var(--color-cream);
+  font-size: 0.9rem;
+}
+
+.authpage__row label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.authpage__row input[type="radio"] {
+  accent-color: var(--accent-color);
+}
+
+.authpage__button {
+  width: 100%;
+  padding: 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  background-color: var(--accent-color);
+  color: var(--color-cream);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  margin-bottom: 1.5rem;
+}
+
+.authpage__button:hover:not(:disabled) {
+  background-color: var(--accent-color-light);
+  color: #1a1a1a;
+}
+
+.authpage__button:disabled {
+  background-color: gray;
+  cursor: not-allowed;
+}
+
+.authpage__switch {
+  text-align: center;
+  font-size: 0.85rem;
+  color: rgb(223, 222, 222);
+}
+
+.authpage__switch a {
+  color: var(--accent-color-light);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.authpage__switch a:hover {
+  text-decoration: underline;
+}
+
+.authpage__error {
+  color: #ffb4a2;
+  font-size: 0.85rem;
+  text-align: center;
+  margin-bottom: 1rem;
+}

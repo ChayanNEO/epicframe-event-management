@@ -1,0 +1,21 @@
+# Dependencies and builds
+node_modules/
+dist/
+coverage/
+
+# Secrets - never commit real env files
+.env
+.env.*
+!.env.example
+
+# User uploads (server)
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Local tool / editor settings
+.claude/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.log

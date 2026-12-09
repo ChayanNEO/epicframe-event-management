@@ -1,0 +1,34 @@
+@import url("https://fonts.googleapis.com/css2?family=Joan&family=Cormorant+Garamond:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-gold: #3450c9;
+  --color-gold-light: #7b90e0;
+  --color-gold-dark: #1c2340;
+  --color-cream: #f4f6fb;
+  --color-beige: #eef1f7;
+  --color-ink: #10131f;
+
+  --font-sans: "Poppins", sans-serif;
+  --font-serif: "Cormorant Garamond", serif;
+  --font-script: "Joan", serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-beige);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+  }
+}
+
+:root {
+  --accent-color: #3450c9;
+  --accent-color-light: #7b90e0;
+}
