@@ -1,0 +1,18 @@
+# Never upload local env files or local builds/deps to Vercel; production config
+# comes from the Vercel project's Environment Variables.
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+node_modules
+**/node_modules
+client/dist
+server/uploads/*
+.claude
+*.mp4
+!client/public/*.mp4
+*.jpg
+*.png
+!client/public/**

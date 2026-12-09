@@ -1,7 +1,12 @@
 import axios from 'axios';
 
 // Production (Vercel) serves the API from the same domain, so the default is relative.
-const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:5000');
+// A localhost URL is never valid in a production build (it would point at the visitor's
+// own machine), so it is ignored there.
+const ENV_API_URL = import.meta.env.VITE_API_URL || '';
+const API_URL = import.meta.env.PROD
+  ? (/localhost|127\.0\.0\.1/.test(ENV_API_URL) ? '' : ENV_API_URL)
+  : ENV_API_URL || 'http://localhost:5000';
 
 const client = axios.create({ baseURL: `${API_URL}/api` });
 
