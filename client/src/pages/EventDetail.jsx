@@ -12,6 +12,7 @@ import {
 import { assetUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getCategoryLabel } from '../constants/eventCategories';
+import Loader from '../components/Loader.jsx';
 
 function SponsorForm({ eventId, onDone }) {
   const [form, setForm] = useState({ name: '', contactEmail: '', tier: 'Silver', logo: '' });
@@ -96,7 +97,7 @@ export default function EventDetail() {
     }
   };
 
-  if (!event) return <div className="p-8 text-center text-stone-500">Loading…</div>;
+  if (!event) return <Loader />;
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-10">

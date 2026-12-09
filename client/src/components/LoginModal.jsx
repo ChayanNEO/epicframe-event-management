@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import '../styles/auth.css';
-
-const roleHome = (role) => (role === 'organizer' ? '/organizer' : role === 'admin' ? '/admin' : '/dashboard');
+import PasswordInput from './PasswordInput.jsx';
+import { playAuthTransition, firstName } from '../utils/authTransition.js';
 
 export default function LoginModal({ onClose, onSwitch }) {
   const { login } = useAuth();
@@ -27,8 +27,15 @@ export default function LoginModal({ onClose, onSwitch }) {
     setSubmitting(true);
     try {
       const user = await login(email, password);
+      const name = firstName(user);
+      // Play the framing animation, swap to the homepage behind it, then reveal.
+      const transition = playAuthTransition(`Welcome back${name ? `, ${name}` : ''}`);
+      await transition.covered;
       onClose();
-      navigate(roleHome(user.role));
+      // Everyone lands on the homepage after signing in or up, whatever their role.
+      navigate('/', { replace: true });
+      window.scrollTo({ top: 0 });
+      transition.reveal();
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed');
     } finally {
@@ -63,8 +70,7 @@ export default function LoginModal({ onClose, onSwitch }) {
             onChange={(e) => setEmail(e.target.value)}
             className="authpage__input"
           />
-          <input
-            type="password"
+          <PasswordInput
             required
             placeholder="Password"
             value={password}

@@ -61,6 +61,43 @@
   font-family: var(--font-sans);
 }
 
+.authpage__password {
+  position: relative;
+  width: 100%;
+}
+
+.authpage__password .authpage__input {
+  padding-right: 2.5rem;
+}
+
+.authpage__eye {
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  padding: 0.35rem;
+  background: none;
+  border: none;
+  border-radius: 9999px;
+  color: rgba(255, 247, 234, 0.7);
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.authpage__eye:hover,
+.authpage__eye:focus-visible {
+  color: var(--color-cream);
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+}
+
+/* Hide Edge's built-in reveal button so there aren't two eyes. */
+.authpage__input::-ms-reveal,
+.authpage__input::-ms-clear {
+  display: none;
+}
+
 .authpage__input::placeholder {
   color: rgba(255, 247, 234, 0.6);
 }

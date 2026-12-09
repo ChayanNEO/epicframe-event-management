@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { listNotifications, markNotificationRead, markAllNotificationsRead } from '../../api/events';
+import Loader from '../../components/Loader.jsx';
 
 export default function Notifications() {
   const [notifications, setNotifications] = useState([]);
@@ -21,7 +22,7 @@ export default function Notifications() {
     load();
   };
 
-  if (loading) return <div className="p-8 text-center text-stone-500">Loading…</div>;
+  if (loading) return <Loader />;
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">

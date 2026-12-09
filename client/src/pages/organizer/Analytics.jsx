@@ -12,6 +12,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { eventAnalytics } from '../../api/events';
+import Loader from '../../components/Loader.jsx';
 
 const COLORS = ['#3450c9', '#7b90e0', '#1c2340', '#c9a227', '#5b6b96'];
 
@@ -32,7 +33,7 @@ export default function Analytics() {
     eventAnalytics(id).then(setData);
   }, [id]);
 
-  if (!data) return <div className="p-8 text-center text-stone-500">Loading…</div>;
+  if (!data) return <Loader />;
 
   const ticketTypeData = Object.entries(data.byTicketType).map(([name, v]) => ({ name, ...v }));
 

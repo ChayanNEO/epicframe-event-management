@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { myRegistrations, listEvents, listNotifications } from '../../api/events';
 import { assetUrl } from '../../api/client';
 import EventCard from '../../components/EventCard.jsx';
+import Loader from '../../components/Loader.jsx';
 
 function StatTile({ label, value }) {
   return (
@@ -142,7 +143,7 @@ export default function Dashboard() {
   const unreadCount = notifications.filter((n) => !n.read).length;
   const recentNotifications = notifications.slice(0, 5);
 
-  if (loading) return <div className="p-8 text-center text-stone-500">Loading…</div>;
+  if (loading) return <Loader />;
 
   const firstName = user?.name?.split(' ')[0];
 

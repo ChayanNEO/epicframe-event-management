@@ -23,6 +23,7 @@ import {
   updateUserRole,
   updateUserStatus,
 } from '../../api/admin';
+import Loader from '../../components/Loader.jsx';
 
 const COLORS = ['#3450c9', '#7b90e0', '#1c2340', '#c9a227', '#5b6b96'];
 const ROLE_LABELS = { attendee: 'Attendee', organizer: 'Organizer', admin: 'Admin' };
@@ -133,7 +134,7 @@ export default function Dashboard() {
     }
   };
 
-  if (loading || !stats) return <div className="p-8 text-center text-stone-500">Loading…</div>;
+  if (loading || !stats) return <Loader />;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">

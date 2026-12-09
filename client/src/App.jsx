@@ -5,6 +5,7 @@ import Footer from './components/Footer.jsx';
 import LoginModal from './components/LoginModal.jsx';
 import SignupModal from './components/SignupModal.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import ScrollToTop from './components/ScrollToTop.jsx';
 
 import Home from './pages/Home.jsx';
 import EventDetail from './pages/EventDetail.jsx';
@@ -28,6 +29,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-beige flex flex-col">
+      <ScrollToTop />
       <Navbar onLoginClick={() => setAuthModal('login')} onSignupClick={() => setAuthModal('signup')} />
       <main className="flex-1 pt-20">
       <Routes>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { myRegistrations } from '../../api/events';
+import Loader from '../../components/Loader.jsx';
 
 export default function MyTickets() {
   const [registrations, setRegistrations] = useState([]);
@@ -12,7 +13,7 @@ export default function MyTickets() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="p-8 text-center text-stone-500">Loading…</div>;
+  if (loading) return <Loader />;
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">

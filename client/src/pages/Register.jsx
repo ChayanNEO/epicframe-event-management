@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import '../styles/auth.css';
-
-const roleHome = (role) => (role === 'organizer' ? '/organizer' : role === 'admin' ? '/admin' : '/dashboard');
+import PasswordInput from '../components/PasswordInput.jsx';
+import { playAuthTransition } from '../utils/authTransition.js';
 
 export default function Register() {
   const { register } = useAuth();
@@ -20,7 +20,13 @@ export default function Register() {
     setSubmitting(true);
     try {
       const user = await register(form);
-      navigate(roleHome(user.role));
+      // Play the framing animation, swap to the homepage behind it, then reveal.
+      const transition = playAuthTransition('Welcome to EpicFrame');
+      await transition.covered;
+      // Everyone lands on the homepage after signing in or up, whatever their role.
+      navigate('/', { replace: true });
+      window.scrollTo({ top: 0 });
+      transition.reveal();
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed');
     } finally {
@@ -51,8 +57,7 @@ export default function Register() {
             onChange={update('email')}
             className="authpage__input"
           />
-          <input
-            type="password"
+          <PasswordInput
             required
             minLength={6}
             placeholder="Password (min 6 chars)"

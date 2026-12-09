@@ -32,3 +32,55 @@
   --accent-color: #3450c9;
   --accent-color-light: #7b90e0;
 }
+
+/* ---- In-page loader (components/Loader.jsx) ---- */
+.ef-loader-frame {
+  position: relative;
+  width: 46px;
+  height: 46px;
+}
+.ef-loader-frame span {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid var(--color-gold);
+  animation: ef-snap 1.6s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+.ef-loader-frame .tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; --sx: 6px; --sy: 6px; }
+.ef-loader-frame .tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; --sx: -6px; --sy: 6px; animation-delay: 0.2s; }
+.ef-loader-frame .br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; --sx: -6px; --sy: -6px; animation-delay: 0.4s; }
+.ef-loader-frame .bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; --sx: 6px; --sy: -6px; animation-delay: 0.6s; }
+.ef-loader-frame i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 9999px;
+  background: var(--color-gold-light);
+  animation: ef-focus 1.6s ease-in-out infinite;
+}
+@keyframes ef-snap {
+  0%, 60%, 100% { transform: none; border-color: var(--color-gold); }
+  25% { transform: translate(var(--sx), var(--sy)); border-color: var(--color-gold-light); }
+}
+@keyframes ef-focus {
+  0%, 100% { transform: scale(0.6); opacity: 0.5; box-shadow: 0 0 0 0 rgb(52 80 201 / 0.4); }
+  50% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 0 10px rgb(52 80 201 / 0); }
+}
+.ef-loader-dots b {
+  font-weight: inherit;
+  animation: ef-dot 1.2s infinite;
+}
+.ef-loader-dots b:nth-child(2) { animation-delay: 0.2s; }
+.ef-loader-dots b:nth-child(3) { animation-delay: 0.4s; }
+@keyframes ef-dot {
+  0%, 60%, 100% { opacity: 0.2; }
+  30% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ef-loader-frame span,
+  .ef-loader-frame i,
+  .ef-loader-dots b { animation-duration: 3s; }
+}
