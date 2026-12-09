@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { getEvent, createEvent, updateEvent, addAgendaItem, deleteAgendaItem } from '../../api/events';
 import { EVENT_CATEGORIES } from '../../constants/eventCategories';
+import EventBanner from '../../components/EventBanner.jsx';
 
 const emptyTicket = { name: '', price: 0, quantity: 0 };
 const emptyAgendaItem = { sessionTitle: '', speaker: '', startTime: '', endTime: '' };
@@ -22,6 +23,7 @@ export default function EventForm() {
     ticketTypes: [emptyTicket],
   });
   const [banner, setBanner] = useState(null);
+  const [existingBanner, setExistingBanner] = useState('');
   const [agenda, setAgenda] = useState([]);
   const [newAgendaItem, setNewAgendaItem] = useState(emptyAgendaItem);
   const [error, setError] = useState('');
@@ -41,6 +43,7 @@ export default function EventForm() {
         ticketTypes: event.ticketTypes.length ? event.ticketTypes : [emptyTicket],
       });
       setAgenda(event.agenda);
+      setExistingBanner(event.bannerImage || '');
     });
   }, [id, isEdit]);
 
@@ -118,13 +121,25 @@ export default function EventForm() {
         </div>
         <input required placeholder="Venue" value={form.venue} onChange={(e) => setForm({ ...form, venue: e.target.value })} className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
         <div>
-          <label className="text-sm font-medium text-stone-700">Banner image</label>
+          <label className="text-sm font-medium text-stone-700">
+            Banner image <span className="font-normal text-stone-400">(optional)</span>
+          </label>
           <input
             type="file"
             accept="image/*"
             onChange={(e) => setBanner(e.target.files[0])}
             className="block mt-1 text-sm text-stone-600 cursor-pointer file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-gold file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-gold-dark file:transition-colors"
           />
+          {!banner && !existingBanner && (
+            <div className="mt-3">
+              <p className="text-xs text-stone-500 mb-2">
+                No image? We'll generate a banner from your event name. Preview:
+              </p>
+              <div className="h-36 max-w-sm rounded-lg overflow-hidden border border-stone-200">
+                <EventBanner event={{ title: form.title, category: form.category }} size="sm" />
+              </div>
+            </div>
+          )}
         </div>
 
         <div>

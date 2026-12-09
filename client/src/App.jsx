@@ -16,6 +16,8 @@ import AttendeeDashboard from './pages/attendee/Dashboard.jsx';
 import MyTickets from './pages/attendee/MyTickets.jsx';
 import Notifications from './pages/attendee/Notifications.jsx';
 import Settings from './pages/Settings.jsx';
+import Support from './pages/Support.jsx';
+import Profile from './pages/Profile.jsx';
 
 import Dashboard from './pages/organizer/Dashboard.jsx';
 import AdminDashboard from './pages/admin/Dashboard.jsx';
@@ -67,6 +69,31 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Settings />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/support"
+          element={
+            <ProtectedRoute>
+              <Support />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/support/:id"
+          element={
+            <ProtectedRoute>
+              <Support />
             </ProtectedRoute>
           }
         />

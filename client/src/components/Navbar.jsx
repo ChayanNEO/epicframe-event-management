@@ -36,6 +36,35 @@ export default function Navbar({ onLoginClick, onSignupClick }) {
   const avatarSrc = user?.role === 'organizer' ? '/organizer.jpg' : user?.role === 'attendee' ? '/attendee.jpg' : null;
   const overviewPath = user?.role === 'organizer' ? '/organizer' : user?.role === 'admin' ? '/admin' : '/dashboard';
 
+  // Profile-menu entries, by role. Organizers get event creation and the support inbox;
+  // attendees get their event tickets and the help desk.
+  const menuLinks = !user
+    ? []
+    : user.role === 'organizer'
+      ? [
+          { to: overviewPath, label: 'Overview' },
+          { to: '/organizer/events/new', label: 'Create a new event' },
+          { to: '/support', label: 'Support Inbox' },
+          { to: '/notifications', label: 'Notifications' },
+          { to: '/settings', label: 'Settings' },
+          { to: '/profile', label: 'My Profile' },
+        ]
+      : user.role === 'attendee'
+        ? [
+            { to: overviewPath, label: 'Overview' },
+            { to: '/my-tickets', label: 'My Tickets' },
+            { to: '/support', label: 'Help & Support' },
+            { to: '/notifications', label: 'Notifications' },
+            { to: '/settings', label: 'Settings' },
+            { to: '/profile', label: 'My Profile' },
+          ]
+        : [
+            { to: overviewPath, label: 'Overview' },
+            { to: '/notifications', label: 'Notifications' },
+            { to: '/settings', label: 'Settings' },
+            { to: '/profile', label: 'My Profile' },
+          ];
+
   const renderAvatar = (sizeClass) =>
     avatarSrc ? (
       <img src={avatarSrc} alt="" className={`${sizeClass} object-cover`} />
@@ -95,18 +124,16 @@ export default function Navbar({ onLoginClick, onSignupClick }) {
                 {renderAvatar('w-8 h-8 rounded-full border border-gold-light')}
                 <span className="text-sm font-medium">{user.name}</span>
               </div>
-              <Link to={overviewPath} onClick={() => setShowMenu(false)} className="text-cream/90 text-sm uppercase tracking-wide hover:text-gold-light">
-                Overview
-              </Link>
-              <Link to="/my-tickets" onClick={() => setShowMenu(false)} className="text-cream/90 text-sm uppercase tracking-wide hover:text-gold-light">
-                My Tickets
-              </Link>
-              <Link to="/notifications" onClick={() => setShowMenu(false)} className="text-cream/90 text-sm uppercase tracking-wide hover:text-gold-light">
-                Notifications
-              </Link>
-              <Link to="/settings" onClick={() => setShowMenu(false)} className="text-cream/90 text-sm uppercase tracking-wide hover:text-gold-light">
-                Settings
-              </Link>
+              {menuLinks.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setShowMenu(false)}
+                  className="text-cream/90 text-sm uppercase tracking-wide hover:text-gold-light"
+                >
+                  {item.label}
+                </Link>
+              ))}
               <button onClick={handleLogout} className="mt-2 px-4 py-1.5 text-sm uppercase tracking-wide border border-gold-light text-cream rounded">
                 Sign out
               </button>
@@ -146,18 +173,11 @@ export default function Navbar({ onLoginClick, onSignupClick }) {
                       <p className="font-semibold text-sm text-ink truncate">{user.name}</p>
                       <p className="text-xs text-stone-500 truncate">{user.email}</p>
                     </div>
-                    <Link to={overviewPath} className={menuItemClass}>
-                      Overview
-                    </Link>
-                    <Link to="/my-tickets" className={menuItemClass}>
-                      My Tickets
-                    </Link>
-                    <Link to="/notifications" className={menuItemClass}>
-                      Notifications
-                    </Link>
-                    <Link to="/settings" className={menuItemClass}>
-                      Settings
-                    </Link>
+                    {menuLinks.map((item) => (
+                      <Link key={item.to} to={item.to} className={menuItemClass}>
+                        {item.label}
+                      </Link>
+                    ))}
                     <button
                       onClick={handleLogout}
                       className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 border-t border-gold/20 transition-colors"

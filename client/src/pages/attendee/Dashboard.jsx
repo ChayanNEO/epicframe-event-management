@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { myRegistrations, listEvents, listNotifications } from '../../api/events';
-import { assetUrl } from '../../api/client';
 import EventCard from '../../components/EventCard.jsx';
 import Loader from '../../components/Loader.jsx';
+import EventBanner from '../../components/EventBanner.jsx';
 
 function StatTile({ label, value }) {
   return (
@@ -35,11 +35,7 @@ function TicketSpotlight({ registration }) {
   return (
     <div className="flex flex-col sm:flex-row bg-cream border border-gold/30 rounded-xl overflow-hidden shadow-sm">
       <div className="sm:w-44 h-40 sm:h-auto flex-shrink-0 bg-gold/10">
-        {event.bannerImage ? (
-          <img src={assetUrl(event.bannerImage)} alt={event.title} className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-gold/60 text-sm">No image</div>
-        )}
+        <EventBanner event={event} size="sm" />
       </div>
 
       <div className="flex-1 p-5">

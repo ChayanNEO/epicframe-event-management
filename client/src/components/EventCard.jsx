@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { assetUrl } from '../api/client';
 import { getCategoryLabel } from '../constants/eventCategories';
+import EventBanner from './EventBanner.jsx';
 
 export default function EventCard({ event }) {
   const minPrice = event.ticketTypes?.length
@@ -13,15 +13,11 @@ export default function EventCard({ event }) {
       className="group block bg-cream rounded-lg border border-gold/30 overflow-hidden hover:shadow-xl transition-shadow"
     >
       <div className="h-40 bg-gold/10 flex items-center justify-center overflow-hidden relative">
-        {event.bannerImage ? (
-          <img
-            src={assetUrl(event.bannerImage)}
-            alt={event.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          />
-        ) : (
-          <span className="text-gold/60 text-sm">No image</span>
-        )}
+        <EventBanner
+          event={event}
+          size="sm"
+          className="group-hover:scale-105 transition-transform duration-300"
+        />
       </div>
       <div className="p-4">
         <span className="inline-block text-xs font-medium uppercase tracking-wide text-gold bg-gold/10 px-2 py-0.5 rounded-full mb-2">

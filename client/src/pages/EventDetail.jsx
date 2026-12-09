@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   getEvent,
   listSponsors,
@@ -9,10 +9,10 @@ import {
   applySponsor,
   applyExhibitor,
 } from '../api/events';
-import { assetUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getCategoryLabel } from '../constants/eventCategories';
 import Loader from '../components/Loader.jsx';
+import EventBanner from '../components/EventBanner.jsx';
 
 function SponsorForm({ eventId, onDone }) {
   const [form, setForm] = useState({ name: '', contactEmail: '', tier: 'Silver', logo: '' });
@@ -102,9 +102,9 @@ export default function EventDetail() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-10">
       <div>
-        {event.bannerImage && (
-          <img src={assetUrl(event.bannerImage)} alt={event.title} className="w-full h-64 object-cover rounded-xl mb-4" />
-        )}
+        <div className="h-64 sm:h-72 rounded-xl overflow-hidden mb-4">
+          <EventBanner event={event} size="lg" />
+        </div>
         <span className="inline-block text-xs font-medium text-gold-dark bg-gold/10 px-2 py-0.5 rounded-full mb-2">
           {getCategoryLabel(event.category)}
         </span>
@@ -115,6 +115,17 @@ export default function EventDetail() {
         <p className="text-stone-700 mt-4 whitespace-pre-line">{event.description}</p>
         {event.category === 'other' && event.otherCategoryDetail && (
           <p className="text-stone-600 mt-2 italic">{event.otherCategoryDetail}</p>
+        )}
+        {user?.role === 'attendee' && (
+          <Link
+            to={`/support/new?event=${event._id}&title=${encodeURIComponent(event.title)}`}
+            className="inline-flex items-center gap-2 mt-5 px-4 py-2 text-sm border border-gold/50 text-gold-dark rounded-lg hover:bg-gold/10 transition-colors"
+          >
+            <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            Contact organizer
+          </Link>
         )}
       </div>
 
