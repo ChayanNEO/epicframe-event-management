@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const path = require('path');
+const mongoose = require('mongoose');
+const Upload = require('./models/Upload');
 
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
@@ -17,10 +19,27 @@ const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
+// Behind Vercel's (or any) proxy: lets the rate limiter see the real client IP.
+app.set('trust proxy', 1);
+
 app.use(helmet({ crossOriginResourcePolicy: false }));
 app.use(cors({ origin: process.env.CLIENT_URL || '*', credentials: true }));
 app.use(express.json());
+// Legacy files saved to disk during local development.
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+// Images stored in MongoDB (see utils/saveUpload).
+app.get('/uploads/:id', async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).end();
+    const file = await Upload.findById(req.params.id);
+    if (!file) return res.status(404).end();
+    res.set('Content-Type', file.contentType);
+    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    return res.send(file.data);
+  } catch (err) {
+    return next(err);
+  }
+});
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 

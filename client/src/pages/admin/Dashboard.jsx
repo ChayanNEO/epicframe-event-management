@@ -315,8 +315,8 @@ export default function Dashboard() {
         )}
 
         <div className="border-2 border-ink/80 rounded-xl overflow-hidden">
-          <div className="max-h-[32rem] overflow-y-auto">
-            <table className="w-full text-sm">
+          <div className="max-h-[32rem] overflow-auto">
+            <table className="w-full min-w-[640px] text-sm">
               <thead className="bg-gold/10 text-stone-500 text-xs uppercase tracking-wide sticky top-0 border-b-2 border-ink/80">
                 <tr>
                   <th className="text-left px-4 py-2">Name</th>

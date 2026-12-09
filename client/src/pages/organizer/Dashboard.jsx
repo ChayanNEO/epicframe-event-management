@@ -156,9 +156,9 @@ export default function Dashboard() {
             {events.map((event) => (
               <div
                 key={event._id}
-                className="border border-stone-200 rounded-xl p-4 flex items-center justify-between transition-all duration-200 hover:border-gold/50 hover:shadow-md hover:-translate-y-0.5"
+                className="border border-stone-200 rounded-xl p-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between transition-all duration-200 hover:border-gold/50 hover:shadow-md hover:-translate-y-0.5"
               >
-                <div>
+                <div className="min-w-0">
                   <Link to={`/events/${event._id}`} className="font-semibold text-ink hover:text-gold-dark hover:underline transition-colors">
                     {event.title}
                   </Link>
@@ -173,7 +173,7 @@ export default function Dashboard() {
                     {event.status}
                   </span>
                 </div>
-                <div className="flex gap-2 text-sm flex-wrap justify-end">
+                <div className="flex gap-x-3 gap-y-1 text-sm flex-wrap md:justify-end md:shrink-0 md:max-w-[50%]">
                   <Link to={`/organizer/events/${event._id}/edit`} className="text-gold-dark font-medium hover:text-gold hover:underline transition-colors">
                     Edit
                   </Link>

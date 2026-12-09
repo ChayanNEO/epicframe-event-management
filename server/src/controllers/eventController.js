@@ -1,6 +1,7 @@
 const Event = require('../models/Event');
 const Registration = require('../models/Registration');
 const asyncHandler = require('../utils/asyncHandler');
+const saveUpload = require('../utils/saveUpload');
 
 // GET /api/events - public listing with search/filter. Only published events are visible
 // unless the caller is the organizer viewing their own (handled by /mine instead).
@@ -68,7 +69,7 @@ const createEvent = asyncHandler(async (req, res) => {
     venue,
     organizer: req.user._id,
     ticketTypes: parseTicketTypes(ticketTypes),
-    bannerImage: req.file ? `/uploads/${req.file.filename}` : '',
+    bannerImage: (await saveUpload(req.file)) || '',
   });
   res.status(201).json(event);
 });
@@ -85,7 +86,7 @@ const updateEvent = asyncHandler(async (req, res) => {
     if (req.body[field] !== undefined) event[field] = req.body[field];
   });
   if (req.body.ticketTypes !== undefined) event.ticketTypes = parseTicketTypes(req.body.ticketTypes);
-  if (req.file) event.bannerImage = `/uploads/${req.file.filename}`;
+  if (req.file) event.bannerImage = await saveUpload(req.file);
 
   await event.save();
   res.json(event);

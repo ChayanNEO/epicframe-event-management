@@ -19,3 +19,6 @@ server/uploads/*
 .idea/
 .DS_Store
 *.log
+
+.vercel
+.env*

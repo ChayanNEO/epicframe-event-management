@@ -20,12 +20,11 @@
   position: relative;
   background-color: hsla(224, 45%, 12%, 0.45);
   border: 2px solid var(--accent-color);
-  margin-inline: 1.5rem;
-  padding: 2.5rem 1.5rem;
+  margin-inline: auto;
+  padding: 2.5rem 1.25rem;
   border-radius: 1rem;
   backdrop-filter: blur(8px);
-  width: 100%;
-  max-width: 432px;
+  width: min(432px, calc(100% - 2rem));
 }
 
 @media screen and (min-width: 576px) {

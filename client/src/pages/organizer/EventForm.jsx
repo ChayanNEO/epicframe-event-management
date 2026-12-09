@@ -113,8 +113,8 @@ export default function EventForm() {
           />
         )}
         <div className="flex gap-3">
-          <input required type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className="flex-1 border border-stone-300 rounded-lg px-3 py-2 text-sm" />
-          <input required type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} className="flex-1 border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+          <input required type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className="flex-1 min-w-0 border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+          <input required type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} className="flex-1 min-w-0 border border-stone-300 rounded-lg px-3 py-2 text-sm" />
         </div>
         <input required placeholder="Venue" value={form.venue} onChange={(e) => setForm({ ...form, venue: e.target.value })} className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
         <div>
@@ -130,17 +130,17 @@ export default function EventForm() {
         <div>
           <p className="text-sm font-medium text-stone-700 mb-2">Ticket types</p>
           <div className="flex gap-2 mb-1 text-xs font-medium text-stone-500">
-            <span className="flex-1">Ticket name</span>
-            <span className="w-24">Price (₹)</span>
-            <span className="w-24">Quantity</span>
-            <span className="w-6" />
+            <span className="flex-1 min-w-0">Ticket name</span>
+            <span className="w-20 sm:w-24">Price (₹)</span>
+            <span className="w-16 sm:w-24">Quantity</span>
+            <span className="w-7" />
           </div>
           {form.ticketTypes.map((t, idx) => (
             <div key={idx} className="flex gap-2 mb-2">
-              <input placeholder="e.g. General" value={t.name} onChange={(e) => updateTicket(idx, 'name', e.target.value)} className="flex-1 border border-stone-300 rounded-lg px-3 py-2 text-sm" />
-              <input type="number" min={0} placeholder="0" value={t.price} onChange={(e) => updateTicket(idx, 'price', Number(e.target.value))} className="w-24 border border-stone-300 rounded-lg px-3 py-2 text-sm" />
-              <input type="number" min={0} placeholder="0" value={t.quantity} onChange={(e) => updateTicket(idx, 'quantity', Number(e.target.value))} className="w-24 border border-stone-300 rounded-lg px-3 py-2 text-sm" />
-              <button type="button" onClick={() => removeTicketRow(idx)} className="text-red-600 text-sm px-2 cursor-pointer hover:text-red-800">✕</button>
+              <input placeholder="e.g. General" value={t.name} onChange={(e) => updateTicket(idx, 'name', e.target.value)} className="flex-1 min-w-0 border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+              <input type="number" min={0} placeholder="0" value={t.price} onChange={(e) => updateTicket(idx, 'price', Number(e.target.value))} className="w-20 sm:w-24 min-w-0 border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+              <input type="number" min={0} placeholder="0" value={t.quantity} onChange={(e) => updateTicket(idx, 'quantity', Number(e.target.value))} className="w-16 sm:w-24 min-w-0 border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+              <button type="button" onClick={() => removeTicketRow(idx)} className="w-7 shrink-0 text-red-600 text-sm cursor-pointer hover:text-red-800" aria-label="Remove ticket type">✕</button>
             </div>
           ))}
           <button type="button" onClick={addTicketRow} className="text-gold-dark text-sm font-medium cursor-pointer hover:text-gold hover:underline">
