@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import {
   getEvent,
   listSponsors,
@@ -13,6 +13,8 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { getCategoryLabel } from '../constants/eventCategories';
 import Loader from '../components/Loader.jsx';
 import EventBanner from '../components/EventBanner.jsx';
+import PaymentModal from '../components/PaymentModal.jsx';
+import TicketModal from '../components/TicketModal.jsx';
 
 function SponsorForm({ eventId, onDone }) {
   const [form, setForm] = useState({ name: '', contactEmail: '', tier: 'Silver', logo: '' });
@@ -60,8 +62,7 @@ function ExhibitorForm({ eventId, onDone }) {
 
 export default function EventDetail() {
   const { id } = useParams();
-  const { user } = useAuth();
-  const navigate = useNavigate();
+  const { user, openAuth } = useAuth();
 
   const [event, setEvent] = useState(null);
   const [sponsors, setSponsors] = useState([]);
@@ -70,6 +71,9 @@ export default function EventDetail() {
   const [ticketType, setTicketType] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState('');
+  const [starting, setStarting] = useState(false);
+  const [order, setOrder] = useState(null); // unpaid order shown in the payment pop-up
+  const [viewTicket, setViewTicket] = useState(null);
   const [showSponsorForm, setShowSponsorForm] = useState(false);
   const [showExhibitorForm, setShowExhibitorForm] = useState(false);
 
@@ -84,16 +88,29 @@ export default function EventDetail() {
     load();
   }, [id]);
 
+  // Register = start checkout: the server holds the seats and returns an unpaid order,
+  // which the payment pop-up then pays. The ticket + QR exist only after payment.
   const handleRegister = async (e) => {
     e.preventDefault();
     setMessage('');
-    if (!user) return navigate('/login');
+    if (!user) return openAuth('login');
+    if (!ticketType) return setMessage('Choose a ticket type first.');
+    setStarting(true);
     try {
-      await registerForEvent(id, { ticketType, quantity: Number(quantity) });
-      setMessage('Registered! Check "My Tickets" for your QR code.');
-      load();
+      setOrder(await registerForEvent(id, { ticketType, quantity: Number(quantity) }));
     } catch (err) {
-      setMessage(err.response?.data?.message || 'Registration failed');
+      setMessage(err.response?.data?.message || 'Could not start registration');
+    } finally {
+      setStarting(false);
+    }
+  };
+
+  const handlePaymentClosed = (ticket, opts) => {
+    setOrder(null);
+    if (ticket) {
+      setMessage('success');
+      load();
+      if (opts?.viewTicket) setViewTicket(ticket);
     }
   };
 
@@ -135,33 +152,100 @@ export default function EventDetail() {
         {event.ticketTypes?.length === 0 ? (
           <p className="text-stone-500">No tickets configured for this event yet.</p>
         ) : (
-          <form onSubmit={handleRegister} className="flex flex-wrap items-end gap-3">
-            <select
-              required
-              value={ticketType}
-              onChange={(e) => setTicketType(e.target.value)}
-              className="border border-stone-300 rounded-lg px-3 py-2 text-sm"
-            >
-              <option value="">Select ticket type</option>
-              {event.ticketTypes.map((t) => (
-                <option key={t.name} value={t.name} disabled={t.sold >= t.quantity}>
-                  {t.name} — ₹{t.price} ({Math.max(t.quantity - t.sold, 0)} left)
-                </option>
-              ))}
-            </select>
-            <input
-              type="number"
-              min={1}
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
-              className="w-20 border border-stone-300 rounded-lg px-3 py-2 text-sm"
-            />
-            <button className="bg-gold text-white rounded-lg px-4 py-2 text-sm font-medium hover:bg-gold-dark">
-              {user ? 'Register' : 'Log in to register'}
-            </button>
+          <form onSubmit={handleRegister} className="space-y-4">
+            <div className="grid sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Ticket type">
+              {event.ticketTypes.map((t) => {
+                const left = Math.max(t.quantity - t.sold, 0);
+                const soldOut = left === 0;
+                const selected = ticketType === t.name;
+                return (
+                  <button
+                    key={t.name}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    disabled={soldOut}
+                    onClick={() => {
+                      setTicketType(t.name);
+                      setQuantity((q) => Math.min(Math.max(1, Number(q) || 1), Math.min(left, 20)));
+                      setMessage('');
+                    }}
+                    className={`text-left rounded-xl border-2 p-4 transition-all ${
+                      soldOut
+                        ? 'border-stone-200 bg-stone-50 opacity-60 cursor-not-allowed'
+                        : selected
+                          ? 'border-gold bg-gold/5 shadow-sm'
+                          : 'border-stone-200 bg-white hover:border-gold/50'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-medium text-ink">{t.name}</span>
+                      <span className={`w-4 h-4 mt-0.5 rounded-full border-2 flex-shrink-0 ${selected ? 'border-gold bg-gold ring-2 ring-inset ring-white' : 'border-stone-300'}`} />
+                    </div>
+                    <p className="text-xl font-semibold text-ink mt-1">{t.price === 0 ? 'Free' : `₹${t.price.toLocaleString('en-IN')}`}</p>
+                    <p className={`text-xs mt-1 ${soldOut ? 'text-red-600' : left <= 10 ? 'text-amber-700' : 'text-stone-500'}`}>
+                      {soldOut ? 'Sold out' : left <= 10 ? `Only ${left} left` : `${left} available`}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+
+            {(() => {
+              const selectedType = event.ticketTypes.find((t) => t.name === ticketType);
+              const maxQty = selectedType ? Math.min(Math.max(selectedType.quantity - selectedType.sold, 0), 20) : 20;
+              const qty = Number(quantity) || 1;
+              const total = selectedType ? selectedType.price * qty : 0;
+              return (
+                <div className="flex flex-wrap items-center justify-between gap-4 bg-white border border-stone-200 rounded-xl p-4">
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm text-stone-600">Attendees</span>
+                    <div className="flex items-center border border-stone-300 rounded-lg overflow-hidden">
+                      <button type="button" aria-label="Fewer" disabled={qty <= 1} onClick={() => setQuantity(qty - 1)} className="w-9 h-9 text-lg text-stone-600 hover:bg-stone-100 disabled:opacity-40">
+                        −
+                      </button>
+                      <span className="w-10 text-center font-medium" aria-live="polite">{qty}</span>
+                      <button type="button" aria-label="More" disabled={qty >= maxQty} onClick={() => setQuantity(qty + 1)} className="w-9 h-9 text-lg text-stone-600 hover:bg-stone-100 disabled:opacity-40">
+                        +
+                      </button>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 ml-auto">
+                    {selectedType && (
+                      <div className="text-right">
+                        <p className="text-[11px] uppercase tracking-wider text-stone-500">Total</p>
+                        <p className="text-xl font-semibold text-ink">{total === 0 ? 'Free' : `₹${total.toLocaleString('en-IN')}`}</p>
+                      </div>
+                    )}
+                    {user && user.role !== 'attendee' ? (
+                      <p className="text-sm text-stone-500 max-w-[14rem]">Sign in with an attendee account to buy tickets.</p>
+                    ) : (
+                      <button
+                        disabled={starting || (user && !selectedType)}
+                        className="bg-gold text-white rounded-lg px-6 py-2.5 text-sm font-medium hover:bg-gold-dark disabled:opacity-50 transition-colors"
+                      >
+                        {!user ? 'Log in to register' : starting ? 'Please wait…' : selectedType && total === 0 ? 'Register' : 'Register & pay'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
           </form>
         )}
-        {message && <p className="text-sm mt-2 text-stone-700">{message}</p>}
+        {message === 'success' ? (
+          <p className="text-sm mt-3 text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+            You’re all set! Your QR ticket is in{' '}
+            <Link to="/my-tickets" className="font-medium underline">
+              My Tickets
+            </Link>
+            .
+          </p>
+        ) : (
+          message && <p className="text-sm mt-3 text-red-700">{message}</p>
+        )}
+        {order && <PaymentModal order={order} onClose={handlePaymentClosed} />}
+        {viewTicket && <TicketModal ticket={viewTicket} onClose={() => setViewTicket(null)} />}
       </section>
 
       {/* Agenda */}

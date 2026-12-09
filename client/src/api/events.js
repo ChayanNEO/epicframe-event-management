@@ -14,6 +14,13 @@ export const registerForEvent = (id, payload) =>
   client.post(`/events/${id}/register`, payload).then((r) => r.data);
 export const eventRegistrations = (id) => client.get(`/events/${id}/registrations`).then((r) => r.data);
 export const myRegistrations = () => client.get('/registrations/me').then((r) => r.data);
+export const payForOrder = (orderId, payment) =>
+  client.post(`/registrations/${orderId}/pay`, payment).then((r) => r.data);
+export const getRefundQuote = (ticketId) => client.get(`/registrations/${ticketId}/refund-quote`).then((r) => r.data);
+export const cancelTicket = (ticketId) => client.post(`/registrations/${ticketId}/cancel`).then((r) => r.data);
+export const cancelOrder = (orderId) => client.delete(`/registrations/${orderId}`).then((r) => r.data);
+export const verifyTicket = (id, sig) =>
+  client.get(`/tickets/verify/${id}`, { params: { sig } }).then((r) => r.data);
 
 export const addAgendaItem = (eventId, payload) =>
   client.post(`/events/${eventId}/agenda`, payload).then((r) => r.data);

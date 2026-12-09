@@ -1,16 +1,15 @@
-import { useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import LoginModal from './components/LoginModal.jsx';
 import SignupModal from './components/SignupModal.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import AuthGate from './components/AuthGate.jsx';
+import { useAuth } from './context/AuthContext.jsx';
 import ScrollToTop from './components/ScrollToTop.jsx';
 
 import Home from './pages/Home.jsx';
 import EventDetail from './pages/EventDetail.jsx';
-import Login from './pages/Login.jsx';
-import Register from './pages/Register.jsx';
 
 import AttendeeDashboard from './pages/attendee/Dashboard.jsx';
 import MyTickets from './pages/attendee/MyTickets.jsx';
@@ -18,6 +17,7 @@ import Notifications from './pages/attendee/Notifications.jsx';
 import Settings from './pages/Settings.jsx';
 import Support from './pages/Support.jsx';
 import Profile from './pages/Profile.jsx';
+import VerifyTicket from './pages/VerifyTicket.jsx';
 
 import Dashboard from './pages/organizer/Dashboard.jsx';
 import AdminDashboard from './pages/admin/Dashboard.jsx';
@@ -27,18 +27,20 @@ import Announcements from './pages/organizer/Announcements.jsx';
 import Analytics from './pages/organizer/Analytics.jsx';
 
 export default function App() {
-  const [authModal, setAuthModal] = useState(null); // null | 'login' | 'signup'
+  const { authModal, openAuth, closeAuth } = useAuth();
 
   return (
     <div className="min-h-screen bg-beige flex flex-col">
       <ScrollToTop />
-      <Navbar onLoginClick={() => setAuthModal('login')} onSignupClick={() => setAuthModal('signup')} />
+      <Navbar onLoginClick={() => openAuth('login')} onSignupClick={() => openAuth('signup')} />
       <main className="flex-1 pt-20">
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/events/:id" element={<EventDetail />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        <Route path="/verify/:id" element={<VerifyTicket />} />
+        {/* No login/signup pages: old links land on the homepage with the pop-up open. */}
+        <Route path="/login" element={<AuthGate mode="login" />} />
+        <Route path="/register" element={<AuthGate mode="signup" />} />
 
         <Route
           path="/dashboard"
@@ -158,10 +160,10 @@ export default function App() {
       </main>
       <Footer />
       {authModal === 'login' && (
-        <LoginModal onClose={() => setAuthModal(null)} onSwitch={() => setAuthModal('signup')} />
+        <LoginModal onClose={closeAuth} onSwitch={() => openAuth('signup')} />
       )}
       {authModal === 'signup' && (
-        <SignupModal onClose={() => setAuthModal(null)} onSwitch={() => setAuthModal('login')} />
+        <SignupModal onClose={closeAuth} onSwitch={() => openAuth('login')} />
       )}
     </div>
   );

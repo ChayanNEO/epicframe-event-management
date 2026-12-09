@@ -78,7 +78,8 @@ describe('Support tickets', () => {
     const attendee = await signup('Att', 'att2@example.com');
     const eventId = await createEvent(organizer);
     await request(app).patch(`/api/events/${eventId}/publish`).set(auth(organizer));
-    await request(app).post(`/api/events/${eventId}/register`).set(auth(attendee)).send({ ticketType: 'General', quantity: 1 });
+    const order = await request(app).post(`/api/events/${eventId}/register`).set(auth(attendee)).send({ ticketType: 'General', quantity: 1 });
+    await request(app).post(`/api/registrations/${order.body._id}/pay`).set(auth(attendee)).send({});
     await request(app).post('/api/support').set(auth(attendee)).send({ eventId, subject: 'Hi', message: 'Question' });
 
     const org = await request(app).get('/api/auth/me/stats').set(auth(organizer));

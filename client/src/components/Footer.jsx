@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
 import './footer.css';
 
 const MENU = [
@@ -6,7 +7,7 @@ const MENU = [
   { label: 'Services', href: '/#services' },
   { label: 'Discover events', href: '/#events' },
   { label: 'About', href: '/#about' },
-  { label: 'Sign in', to: '/login' },
+  { label: 'Sign in', action: 'login' },
 ];
 
 const ESSENTIALS = [
@@ -27,10 +28,25 @@ const WE_PLAN = [
 ];
 
 function FooterLink({ item }) {
+  const { openAuth } = useAuth();
+  if (item.action) {
+    return (
+      <a
+        href="#"
+        onClick={(e) => {
+          e.preventDefault();
+          openAuth(item.action);
+        }}
+      >
+        {item.label}
+      </a>
+    );
+  }
   return item.to ? <Link to={item.to}>{item.label}</Link> : <a href={item.href}>{item.label}</a>;
 }
 
 export default function Footer() {
+  const { user } = useAuth();
   return (
     <footer className="footer">
       <div className="footer__stage" aria-hidden="true">
@@ -90,7 +106,7 @@ export default function Footer() {
         <nav className="col col--menu" aria-label="Menu">
           <h3 className="col__title">Menu</h3>
           <ul className="col__list">
-            {MENU.map((item) => (
+            {MENU.filter((item) => !(user && item.action)).map((item) => (
               <li key={item.label}>
                 <FooterLink item={item} />
               </li>

@@ -18,17 +18,14 @@ export default function Navbar({ onLoginClick, onSignupClick }) {
   }, []);
 
   // Only the homepage has a dark full-bleed hero to float over — everywhere else
-  // (organizer/attendee pages, event details) has a plain light background, so the
-  // navbar should always render in dark text there. Login/Register keep a full-page
-  // dark photo background, so they stay light regardless of scroll.
+  // has a plain light background, so the navbar renders in dark text there.
   const isHome = location.pathname === '/';
-  const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
-  const scrolled = isHome ? scrollPastHero : !isAuthPage;
+  const scrolled = isHome ? scrollPastHero : true;
 
   const handleLogout = () => {
     // A hard redirect avoids a client-side routing race: if we clear the user while still
     // mounted on a protected route, ProtectedRoute can catch (its own route + no user) for
-    // a frame and bounce to /login before our own navigation takes effect.
+    // a frame and open the login pop-up before our own navigation takes effect.
     logout();
     window.location.href = '/';
   };

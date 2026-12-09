@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { login as loginApi, register as registerApi, fetchMe } from '../api/auth';
 
 const AuthContext = createContext(null);
@@ -6,6 +6,10 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  // Login and signup only ever appear as pop-ups: any component can open one from here.
+  const [authModal, setAuthModal] = useState(null); // null | 'login' | 'signup'
+  const openAuth = useCallback((mode = 'login') => setAuthModal(mode), []);
+  const closeAuth = useCallback(() => setAuthModal(null), []);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -39,7 +43,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, authModal, openAuth, closeAuth }}>
       {children}
     </AuthContext.Provider>
   );

@@ -84,3 +84,48 @@
   .ef-loader-frame i,
   .ef-loader-dots b { animation-duration: 3s; }
 }
+
+/* ---- Pop-up dialogs (PaymentModal, TicketModal) ---- */
+.ef-pop {
+  animation: ef-pop-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+@keyframes ef-pop-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.ef-pay-spinner {
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  border: 3px solid rgb(52 80 201 / 0.15);
+  border-top-color: var(--color-gold);
+  animation: ef-spin 0.8s linear infinite;
+}
+@keyframes ef-spin { to { transform: rotate(360deg); } }
+
+.ef-check circle {
+  stroke: #10b981;
+  stroke-width: 3;
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: ef-draw 0.6s ease-out forwards;
+}
+.ef-check path {
+  stroke: #10b981;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: ef-draw 0.35s ease-out 0.5s forwards;
+}
+@keyframes ef-draw { to { stroke-dashoffset: 0; } }
+
+/* Printing a ticket prints only the ticket. */
+@media print {
+  body * { visibility: hidden; }
+  .ef-print, .ef-print * { visibility: visible; }
+  .ef-print { position: absolute; inset: 0 auto auto 0; max-height: none !important; box-shadow: none !important; }
+  .ef-noprint { display: none !important; }
+}
