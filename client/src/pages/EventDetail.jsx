@@ -6,8 +6,6 @@ import {
   listExhibitors,
   listAnnouncements,
   registerForEvent,
-  applySponsor,
-  applyExhibitor,
 } from '../api/events';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getCategoryLabel } from '../constants/eventCategories';
@@ -15,50 +13,7 @@ import Loader from '../components/Loader.jsx';
 import EventBanner from '../components/EventBanner.jsx';
 import PaymentModal from '../components/PaymentModal.jsx';
 import TicketModal from '../components/TicketModal.jsx';
-
-function SponsorForm({ eventId, onDone }) {
-  const [form, setForm] = useState({ name: '', contactEmail: '', tier: 'Silver', logo: '' });
-  const [status, setStatus] = useState('');
-  const submit = async (e) => {
-    e.preventDefault();
-    await applySponsor(eventId, form);
-    setStatus('Application submitted — pending organizer approval.');
-    onDone?.();
-  };
-  return (
-    <form onSubmit={submit} className="space-y-2 mt-3 bg-stone-50 p-4 rounded-lg">
-      <input required placeholder="Company name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full border border-stone-300 rounded px-3 py-2 text-sm" />
-      <input required type="email" placeholder="Contact email" value={form.contactEmail} onChange={(e) => setForm({ ...form, contactEmail: e.target.value })} className="w-full border border-stone-300 rounded px-3 py-2 text-sm" />
-      <select value={form.tier} onChange={(e) => setForm({ ...form, tier: e.target.value })} className="w-full border border-stone-300 rounded px-3 py-2 text-sm">
-        <option>Platinum</option>
-        <option>Gold</option>
-        <option>Silver</option>
-      </select>
-      <button className="bg-gold text-white rounded px-3 py-2 text-sm font-medium">Apply as sponsor</button>
-      {status && <p className="text-green-600 text-sm">{status}</p>}
-    </form>
-  );
-}
-
-function ExhibitorForm({ eventId, onDone }) {
-  const [form, setForm] = useState({ name: '', contactEmail: '', description: '' });
-  const [status, setStatus] = useState('');
-  const submit = async (e) => {
-    e.preventDefault();
-    await applyExhibitor(eventId, form);
-    setStatus('Application submitted — pending organizer approval.');
-    onDone?.();
-  };
-  return (
-    <form onSubmit={submit} className="space-y-2 mt-3 bg-stone-50 p-4 rounded-lg">
-      <input required placeholder="Company/booth name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full border border-stone-300 rounded px-3 py-2 text-sm" />
-      <input required type="email" placeholder="Contact email" value={form.contactEmail} onChange={(e) => setForm({ ...form, contactEmail: e.target.value })} className="w-full border border-stone-300 rounded px-3 py-2 text-sm" />
-      <textarea placeholder="What will you exhibit?" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full border border-stone-300 rounded px-3 py-2 text-sm" />
-      <button className="bg-gold text-white rounded px-3 py-2 text-sm font-medium">Apply as exhibitor</button>
-      {status && <p className="text-green-600 text-sm">{status}</p>}
-    </form>
-  );
-}
+import PartnerOptIn from '../components/PartnerOptIn.jsx';
 
 export default function EventDetail() {
   const { id } = useParams();
@@ -74,8 +29,6 @@ export default function EventDetail() {
   const [starting, setStarting] = useState(false);
   const [order, setOrder] = useState(null); // unpaid order shown in the payment pop-up
   const [viewTicket, setViewTicket] = useState(null);
-  const [showSponsorForm, setShowSponsorForm] = useState(false);
-  const [showExhibitorForm, setShowExhibitorForm] = useState(false);
 
   const load = () => {
     getEvent(id).then(setEvent);
@@ -265,46 +218,6 @@ export default function EventDetail() {
         </section>
       )}
 
-      {/* Sponsors */}
-      <section>
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-ink">Sponsors</h2>
-          <button onClick={() => setShowSponsorForm((s) => !s)} className="text-sm text-gold-dark font-medium">
-            {showSponsorForm ? 'Cancel' : 'Become a sponsor'}
-          </button>
-        </div>
-        {sponsors.length > 0 && (
-          <ul className="flex flex-wrap gap-2 mt-3">
-            {sponsors.map((s) => (
-              <li key={s._id} className="border border-stone-200 rounded-full px-3 py-1 text-sm">
-                {s.name} <span className="text-stone-400">({s.tier})</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {showSponsorForm && <SponsorForm eventId={id} onDone={() => setShowSponsorForm(false)} />}
-      </section>
-
-      {/* Exhibitors */}
-      <section>
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-ink">Exhibitors</h2>
-          <button onClick={() => setShowExhibitorForm((s) => !s)} className="text-sm text-gold-dark font-medium">
-            {showExhibitorForm ? 'Cancel' : 'Apply as exhibitor'}
-          </button>
-        </div>
-        {exhibitors.length > 0 && (
-          <ul className="flex flex-wrap gap-2 mt-3">
-            {exhibitors.map((ex) => (
-              <li key={ex._id} className="border border-stone-200 rounded-full px-3 py-1 text-sm">
-                {ex.name} {ex.boothNumber && <span className="text-stone-400">(Booth {ex.boothNumber})</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-        {showExhibitorForm && <ExhibitorForm eventId={id} onDone={() => setShowExhibitorForm(false)} />}
-      </section>
-
       {/* Announcements */}
       {announcements.length > 0 && (
         <section>
@@ -321,6 +234,33 @@ export default function EventDetail() {
           </ul>
         </section>
       )}
+      {/* Approved partners: shown only when there are any */}
+      {(sponsors.length > 0 || exhibitors.length > 0) && (
+        <section>
+          <h2 className="text-xl font-semibold text-ink mb-3">Sponsors &amp; Exhibitors</h2>
+          {sponsors.length > 0 && (
+            <ul className="flex flex-wrap gap-2">
+              {sponsors.map((s) => (
+                <li key={s._id} className="border border-stone-200 rounded-full px-3 py-1 text-sm">
+                  {s.name} <span className="text-stone-400">({s.tier})</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {exhibitors.length > 0 && (
+            <ul className={`flex flex-wrap gap-2 ${sponsors.length > 0 ? 'mt-3' : ''}`}>
+              {exhibitors.map((ex) => (
+                <li key={ex._id} className="border border-stone-200 rounded-full px-3 py-1 text-sm">
+                  {ex.name} {ex.boothNumber && <span className="text-stone-400">(Booth {ex.boothNumber})</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {/* Optional: sponsor / exhibitor sign-up, collapsed until someone wants it */}
+      {(!user || user.role === 'attendee') && <PartnerOptIn eventId={id} defaultEmail={user?.email} />}
     </div>
   );
 }
